@@ -2,6 +2,19 @@
 ## Minimal docker setup
 Only comes with essential components to get magento running, perfect for new developer with a linux machine
 
+## 🤖 AI Native
+This repo ships agent files so AI coding assistants (Copilot, Cursor, Claude, etc.) can operate the stack for you. Just ask:
+
+> *"Spin up Magento 2.4.7-p5"* · *"Spin up latest Mage-OS"* · *"Switch this project to Magento 2.4.6"*
+
+The agent picks the recommended server dependencies (PHP, MySQL/MariaDB, OpenSearch/Elasticsearch, Redis) from [docs/version-matrix.md](docs/version-matrix.md), writes them to `.env`, scaffolds the codebase, builds and boots the stack.
+
+* [AGENTS.md](AGENTS.md) — operating manual for AI agents (workflows, rules, pitfalls)
+* [.github/copilot-instructions.md](.github/copilot-instructions.md) — repo rules for GitHub Copilot
+* [.github/prompts/spinup.prompt.md](.github/prompts/spinup.prompt.md) — reusable `/spinup` prompt
+* [create.sh](create.sh) — deterministic helper the agent (or you) runs: `./create.sh magento 2.4.7-p5` or `./create.sh mageos latest`
+* [docs/version-matrix.md](docs/version-matrix.md) — version → dependency matrix
+
 ## Requirement
 * docker engine https://docs.docker.com/engine/install/ (not docker desktop)
 * docker compose https://docs.docker.com/compose/install/linux/

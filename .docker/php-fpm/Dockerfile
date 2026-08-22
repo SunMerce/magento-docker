@@ -1,4 +1,7 @@
-FROM php:8.3-fpm
+# PHP version is pinned in the root .env file (PHP_VERSION build arg).
+# See docs/version-matrix.md for the correct PHP version per Magento/Mage-OS release.
+ARG PHP_VERSION=8.3
+FROM php:${PHP_VERSION}-fpm
 
 RUN apt-get update \
   && apt-get install -y --quiet \

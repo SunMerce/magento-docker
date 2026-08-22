@@ -14,6 +14,7 @@ services:
       context: .docker/php-fpm
       args:
         WEB_PORT: ${WEB_PORT}
+        PHP_VERSION: ${PHP_VERSION:-8.3}
     container_name: ${APP_PREFIX}-php
     links:
       - db
@@ -21,11 +22,13 @@ services:
       - search
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    environment:
+      - MAGENTO_SEARCH_ENGINE=${MAGENTO_SEARCH_ENGINE:-opensearch}
     volumes:
       - ./web:/var/www
 
   db:
-    image: mysql:8.0
+    image: ${DB_IMAGE:-mysql:8.0}
     container_name: ${APP_PREFIX}-db
     ports:
       - "${DB_PORT}:3306"
@@ -35,11 +38,15 @@ services:
       - dbdata:/var/lib/mysql
 
   search:
-    image: opensearchproject/opensearch:2.12.0
+    # Set via SEARCH_IMAGE in .env (OpenSearch or Elasticsearch).
+    # The env vars below are OpenSearch-specific and are ignored by Elasticsearch.
+    image: ${SEARCH_IMAGE:-opensearchproject/opensearch:2.12.0}
     container_name: ${APP_PREFIX}-search
     environment:
       - bootstrap.memory_lock=true
       - "OPENSEARCH_JAVA_OPTS=-Xms4096m -Xmx4096m"
+      # Elasticsearch reads this one instead:
+      - "ES_JAVA_OPTS=-Xms2048m -Xmx2048m"
       - "DISABLE_INSTALL_DEMO_CONFIG=true"
       - "DISABLE_SECURITY_PLUGIN=true"
       - "discovery.type=single-node"
@@ -47,7 +54,7 @@ services:
       - searchdata:/usr/share/opensearch/data
 
   redis:
-    image: redis:7.2
+    image: ${REDIS_IMAGE:-redis:7.2}
     container_name: ${APP_PREFIX}-redis
     tty: true
 
