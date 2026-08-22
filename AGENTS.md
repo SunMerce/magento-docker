@@ -20,20 +20,40 @@ Your job as an agent is to let the user say things like *"spin up Magento 2.4.7"
 1. **All stack versions live in `.env` only.** Do not edit `docker-compose.yml` or Dockerfiles to change a version.
 2. **Always cross-check [docs/version-matrix.md](docs/version-matrix.md)** before picking PHP/DB/search/Redis versions. If the requested version is not in the matrix, look up Adobe's official system requirements and add the row to the matrix and to `create.sh`.
 3. **Prefer `./create.sh <edition> <version>`** — it is idempotent and keeps `.env`, the matrix and this file in sync by construction.
-4. `./web` is the document root; nginx needs `web/nginx.conf` (copy from `web/nginx.conf.sample` — `create.sh` does this).
-5. Default admin credentials after install: `admin` / `admin123`. Default DB creds: `magento` / `magento`, host port `DB_PORT` (default 3316).
+4. **`web/` is the user's workspace — ASK BEFORE ANYTHING IS SCAFFOLDED.** The first thing you do on any spin-up request is ask: *"Do you have your own Magento repo to clone into `web/`, or should I scaffold a fresh codebase?"* This is a hard gate: do not run `create.sh` (other than `--no-install`) before the user answers. Own repo → also ask how to authenticate the clone: **GitHub PAT** (the user exports `GITHUB_TOKEN` in the terminal or types it at the script's masked prompt — never ask them to paste a token into chat) or their existing **gh/SSH sign-in**; then run `./create.sh auto --repo <their-repo-url>`. No repo → `create.sh --fresh` (official `composer create-project` flow). Never default to `--fresh` silently and never create a project over a user's intended repo location.
+5. `./web` is the document root; nginx needs `web/nginx.conf` (copy from `web/nginx.conf.sample` — `create.sh` does this).
+6. Default admin credentials after install: `admin` / `admin123`. Default DB creds: `magento` / `magento`, host port `DB_PORT` (default 3316).
 
 ## Workflow: spin up a version
 
 ```bash
+# 1. If the user has their own repo: let the script clone it into web/, then
+#    detect distro + version from web/composer.json|lock
+./create.sh auto --repo https://github.com/you/your-magento-repo.git
+#    Private repo? Auth options — GitHub PAT (no gh sign-in needed):
+#    just run the command and the user types the PAT at the masked prompt,
+#    or they export it beforehand:
+GITHUB_TOKEN=ghp_xxx ./create.sh auto --repo https://github.com/you/your-magento-repo.git
+#    Without a token it falls back to your gh / ssh / credential-helper sign-in.
+#    The PAT never touches .env, web/.git/config, or the process list.
+./create.sh auto                 # repo already cloned — detect edition/version
+
+# 2. Or pick explicitly:
 ./create.sh magento 2.4.7-p5     # Adobe/Magento Open Source line
 ./create.sh mageos latest        # Mage-OS (no auth keys required)
+./create.sh mageos latest --fresh        # scaffold a brand-new codebase (no own repo)
 ./create.sh magento 2.4.4 --no-install   # only write .env + build images
 ```
+
+When the user brings their own repo, **prefer `auto` and do NOT ask for edition/version** — the codebase is the source of truth, not whatever version the user guessed. `auto` greps `web/composer.json`/`composer.lock` for `mage-os/*` vs `magento/product-*-edition` and resolves the matrix from the detected version. Only if detection fails, ask for an explicit edition and version.
+
+**Empty repo**: if `--repo` clones an EMPTY repository (only `.git`), there is nothing to detect — `create.sh` keeps the repo and scaffolds the Magento codebase INTO `web/` via the php container, preserving `.git`. It asks for edition/version interactively (or fails with instructions when non-interactive). NEVER `rm -rf web` to work around an empty clone — the repo is the user's workspace.
 
 Then verify: `docker compose ps`, wait for the php container log to print "Installation complete!", and open `http://127.0.0.1:${WEB_PORT}/`.
 
 ### Authentication
+- **Cloning your own repo** (`--repo`): the script prompts for a PAT with a masked TTY prompt when needed (input hidden, never echoed) — the user types it directly in the terminal. Non-interactive alternatives: `GITHUB_TOKEN` env var or `--pat <token>`. Without a PAT it uses the machine's gh/SSH/credential-helper sign-in. The PAT is passed to git via a throwaway `GIT_ASKPASS` helper — it never appears on the command line, in `.env`, or in `web/.git/config`, and is unset right after the clone.
+- **Agent rule**: NEVER ask the user to paste a PAT (or any secret) into chat or answer prompts on their behalf — direct them to the masked prompt or `GITHUB_TOKEN` export instead.
 - **Mage-OS**: no auth needed (`repo.mage-os.org` is public).
 - **Magento Open Source / Adobe Commerce**: `repo.magento.com` requires auth keys. Place them in the php container's composer auth (`~/.composer/auth.json` for user `www-data`, home `/var/www`) or ask the user for their public/private key pair. Never invent or hardcode keys.
 

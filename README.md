@@ -15,6 +15,15 @@ The agent picks the recommended server dependencies (PHP, MySQL/MariaDB, OpenSea
 * [create.sh](create.sh) — deterministic helper the agent (or you) runs: `./create.sh magento 2.4.7-p5` or `./create.sh mageos latest`
 * [docs/version-matrix.md](docs/version-matrix.md) — version → dependency matrix
 
+### Bring your own code vs fresh install
+
+`web/` is your workspace. Before spinning up:
+
+* **You maintain your own Magento code** → let the script clone it: `./create.sh auto --repo <your-repo-url>`. Private repo? Run it and **type your GitHub PAT at the masked prompt** (input hidden), or pre-export it: `GITHUB_TOKEN=<pat> ./create.sh auto --repo <url>`; without a token it falls back to your gh/SSH sign-in. The PAT is fed to git through a temporary `GIT_ASKPASS` helper — it never ends up in `.env`, `web/.git/config`, or the process list. The script then detects the distro (Mage-OS vs Adobe) and version from your `composer.json`/`composer.lock`, picks the matching server dependencies, then runs `composer install` and the Magento installer against your code.
+* **You just want a stock instance** → `./create.sh <edition> <version> --fresh` scaffolds a brand-new codebase using the official Adobe / Mage-OS `composer create-project` flow.
+
+The script refuses to touch a `web/` folder that is neither empty nor a Magento codebase, so your work can't be overwritten.
+
 ## Requirement
 * docker engine https://docs.docker.com/engine/install/ (not docker desktop)
 * docker compose https://docs.docker.com/compose/install/linux/
