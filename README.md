@@ -3,9 +3,9 @@
 Only comes with essential components to get magento running, perfect for new developer with a linux machine
 
 ## 🤖 AI Native
-This repo ships agent files so AI coding assistants (Copilot, Cursor, Claude, etc.) can operate the stack for you. Just ask:
+This repo ships agent files so you can use AI agent (Copilot, Cursor, Claude, etc.) to create docker environments and a magento store easily. Just ask:
 
-> *"Spin up Magento 2.4.7-p5"* · *"Spin up latest Mage-OS"* · *"Switch this project to Magento 2.4.6"*
+> *"Create latest Mage-OS"* · *"Spin up Magento 2.4.7-p5"* · *"Switch this project to Magento 2.4.6"*
 
 The agent picks the recommended server dependencies (PHP, MySQL/MariaDB, OpenSearch/Elasticsearch, Redis) from [docs/version-matrix.md](docs/version-matrix.md), writes them to `.env`, scaffolds the codebase, builds and boots the stack.
 
@@ -14,6 +14,9 @@ The agent picks the recommended server dependencies (PHP, MySQL/MariaDB, OpenSea
 * [.github/prompts/spinup.prompt.md](.github/prompts/spinup.prompt.md) — reusable `/spinup` prompt
 * [create.sh](create.sh) — deterministic helper the agent (or you) runs: `./create.sh magento 2.4.7-p5` or `./create.sh mageos latest`
 * [docs/version-matrix.md](docs/version-matrix.md) — version → dependency matrix
+
+> [!NOTE]
+> If you use AI, above is all you need to know. If you choose to setup manually or want to learn more, continue reading.
 
 ### Bring your own code vs fresh install
 
