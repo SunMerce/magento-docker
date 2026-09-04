@@ -7,11 +7,11 @@ Your job as an agent is to let the user say things like *"spin up Magento 2.4.7"
 
 | Path | Purpose |
 |---|---|
-| [docker-compose.yml](docker-compose.yml) | Services: `app` (nginx), `php` (php-fpm), `db`, `search`, `redis`. Images/versions come from `.env` — never hardcode versions here. |
+| [docker-compose.yml](docker-compose.yml) | Services: `app` (nginx), `php` (php-fpm), `db`, `search`, `cache` (Redis/Valkey). Images/versions come from `.env` — never hardcode versions here. |
 | [.env](.env) | Single source of truth for `APP_PREFIX`, ports, and stack versions (`PHP_VERSION`, `DB_IMAGE`, `SEARCH_IMAGE`, `REDIS_IMAGE`, `MAGENTO_SEARCH_ENGINE`). |
 | [.docker/php-fpm/Dockerfile](.docker/php-fpm/Dockerfile) | PHP-FPM image. PHP version comes from the `PHP_VERSION` build arg. |
 | [.docker/php-fpm/bin/magento-install](.docker/php-fpm/bin/magento-install) | Runs on php container start; installs Magento automatically when `app/etc/env.php` is missing. Search engine flags derive from `MAGENTO_SEARCH_ENGINE`. |
-| [docs/version-matrix.md](docs/version-matrix.md) | The dependency matrix (PHP / DB / search / Redis / RabbitMQ / Composer per release line). **Always consult it before choosing versions.** |
+| [docs/version-matrix.md](docs/version-matrix.md) | The dependency matrix (PHP / DB / search / Redis/Valkey / RabbitMQ / Composer per release line). **Always consult it before choosing versions.** |
 | [create.sh](create.sh) | Deterministic helper that encodes the matrix, writes `.env`, scaffolds `web/`, builds and boots. **Prefer running this over hand-editing.** |
 | `web/` | Magento codebase lives here (gitignored). Created by `composer create-project`. |
 
@@ -49,7 +49,37 @@ When the user brings their own repo, **prefer `auto` and do NOT ask for edition/
 
 **Empty repo**: if `--repo` clones an EMPTY repository (only `.git`), there is nothing to detect — `create.sh` keeps the repo and scaffolds the Magento codebase INTO `web/` via the php container, preserving `.git`. It asks for edition/version interactively (or fails with instructions when non-interactive). NEVER `rm -rf web` to work around an empty clone — the repo is the user's workspace.
 
-Then verify: `docker compose ps`, wait for the php container log to print "Installation complete!", and open `http://127.0.0.1:${WEB_PORT}/`.
+Then verify installation with bounded, non-interactive checks:
+
+```bash
+WEB_PORT=$(sed -n 's/^WEB_PORT=//p' .env)
+timeout 20m sh -c '
+	while :; do
+		status=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 10 "http://127.0.0.1:${1}/health_check.php" || true)
+		case "$status" in
+			2??) exit 0 ;;
+			5??) echo "health_check.php returned HTTP $status" >&2; exit 50 ;;
+			*) sleep 10 ;;
+		esac
+	done
+' _ "$WEB_PORT"
+timeout 120s docker compose exec -T php php -d memory_limit=-1 bin/magento setup:db:status
+```
+
+The health endpoint proves nginx can reach PHP and Magento can connect to its dependencies. A zero exit status from `setup:db:status` then proves the installed database schema is current. Connection failures and non-5xx responses may be transient while containers start, so the loop retries them. An HTTP 5xx proves the web server is responding but PHP, Magento bootstrap, the database, or the cache failed; exit code `50` stops the wait immediately so the agent can diagnose it.
+
+On HTTP 5xx, timeout, or schema-check failure, inspect finite output rather than following logs:
+
+```bash
+docker compose ps
+docker compose logs --tail=200 app php
+find web/var/log -maxdepth 1 -type f \
+	\( -name 'system.log' -o -name 'exception.log' -o -name 'debug.log' \) \
+	-exec sh -c 'echo "==> $1"; tail -n 200 "$1"' _ {} \;
+find web/var/report -maxdepth 1 -type f -exec sh -c 'echo "==> $1"; tail -n 200 "$1"' _ {} \;
+```
+
+Correlate the newest error with the failing request and identify the first actionable root cause. Apply a focused fix when the evidence supports it (for example, repair generated/cache directory ownership, correct `app/etc/env.php` service hosts, restore missing Composer dependencies, bring up an unhealthy dependency, or run the required Magento upgrade/compile command), then rerun the health check and `setup:db:status`. Continue diagnose-fix-verify until both checks pass or a user-owned secret/external service blocks progress. Never delete volumes, replace `web/`, reinstall Magento, or suppress the error merely to make the health check pass without explicit user approval.
 
 ### Authentication
 - **Cloning your own repo** (`--repo`): the script prompts for a PAT with a masked TTY prompt when needed (input hidden, never echoed) — the user types it directly in the terminal. Non-interactive alternatives: `GITHUB_TOKEN` env var or `--pat <token>`. Without a PAT it uses the machine's gh/SSH/credential-helper sign-in. The PAT is passed to git via a throwaway `GIT_ASKPASS` helper — it never appears on the command line, in `.env`, or in `web/.git/config`, and is unset right after the clone.
@@ -69,4 +99,4 @@ Then verify: `docker compose ps`, wait for the php container log to print "Insta
 - **Elasticsearch images** ignore the OpenSearch env vars in compose (and vice versa) — this is intentional; `ES_JAVA_OPTS`/`OPENSEARCH_JAVA_OPTS` coexist.
 - **Search container memory**: OpenSearch is configured for 4 GB heap; lower `OPENSEARCH_JAVA_OPTS` on small machines.
 - **Xdebug** is enabled in the php image; disable `xdebug.ini` for performance-sensitive work.
-- The first boot runs `composer update && bin/magento setup:upgrade && setup:install` inside the php container — it takes several minutes. Tail with `docker logs -f ${APP_PREFIX}-php`.
+- The first boot runs `composer update && bin/magento setup:upgrade && setup:install` inside the php container and can take several minutes. Use the bounded health and `setup:db:status` checks above; use finite recent logs only for diagnosis.

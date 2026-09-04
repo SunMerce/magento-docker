@@ -3,9 +3,13 @@
 Only comes with essential components to get magento running, perfect for new developer with a linux machine
 
 ## 🤖 AI Native
-This repo ships agent files so you can use AI agent (Copilot, Cursor, Claude, etc.) to create docker environments and a magento store easily. Just ask:
+This repo ships agent files so you can use AI agent (Copilot, Cursor, Claude, etc.) to create docker environments and a magento store easily. Just ask something like:
 
-> *"Create latest Mage-OS"* · *"Spin up Magento 2.4.7-p5"* · *"Switch this project to Magento 2.4.6"*
+`Create latest Mage-OS`
+
+`Spin up Magento 2.4.7-p5`
+
+`Switch this project to Magento 2.4.6`
 
 The agent picks the recommended server dependencies (PHP, MySQL/MariaDB, OpenSearch/Elasticsearch, Redis) from [docs/version-matrix.md](docs/version-matrix.md), writes them to `.env`, scaffolds the codebase, builds and boots the stack.
 

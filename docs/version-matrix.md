@@ -10,6 +10,7 @@ reference AI agents must consult before configuring `.env`.
 | Release line | PHP | Database | Search (`MAGENTO_SEARCH_ENGINE`) | Redis | RabbitMQ | Composer | Notes |
 |---|---|---|---|---|---|---|---|
 | **Mage-OS 1.x** | 8.3 | mysql:8.0 / mariadb:10.6 | opensearchproject/opensearch:2.12.0 (`opensearch`) | redis:7.2 | 3.13 | 2.7+ | Mirrors Magento 2.4.7/2.4.8 tech stack. Public repo, no auth. |
+| **Magento 2.4.9** | 8.5 | mariadb:12.3 | opensearchproject/opensearch:3 (`opensearch`) | valkey/valkey:9 | 4.3 | 2.10 | Requires nginx 1.30. Redis is not supported; use Valkey 9. |
 | **Magento 2.4.8** | 8.3 / 8.4 | mysql:8.0 / 8.4, mariadb:10.6 / 11.4 | opensearchproject/opensearch:2.12+ (`opensearch`) | redis:7.2 | 4.x | 2.8 | |
 | **Magento 2.4.7** | 8.2 / 8.3 | mysql:8.0, mariadb:10.6 | opensearchproject/opensearch:2.12.0 (`opensearch`) or elasticsearch:8.11 (`elasticsearch8`) | redis:7.0+ | 3.13 | 2.7 | |
 | **Magento 2.4.6** | 8.1 / 8.2 | mysql:8.0, mariadb:10.6 | opensearch:2.x (`opensearch`) or elasticsearch:8.x / 7.17 | redis:7.0 | 3.9 – 3.11 | 2.2 | |
@@ -23,7 +24,8 @@ reference AI agents must consult before configuring `.env`.
 
 | Request | PHP_VERSION | DB_IMAGE | SEARCH_IMAGE | REDIS_IMAGE | MAGENTO_SEARCH_ENGINE |
 |---|---|---|---|---|---|
-| `mageos *`, `magento latest/2.4.8*/2.4.7*` | 8.3 | mysql:8.0 | opensearchproject/opensearch:2.12.0 | redis:7.2 | opensearch |
+| `magento latest/2.4.9*` | 8.5 | mariadb:12.3 | opensearchproject/opensearch:3 | valkey/valkey:9 | opensearch |
+| `mageos *`, `magento 2.4.8*/2.4.7*` | 8.3 | mysql:8.0 | opensearchproject/opensearch:2.12.0 | redis:7.2 | opensearch |
 | `magento 2.4.6*` | 8.2 | mysql:8.0 | opensearchproject/opensearch:2.12.0 | redis:7.0 | opensearch |
 | `magento 2.4.5*/2.4.4*` | 8.1 | mysql:8.0 | docker.elastic.co/elasticsearch/elasticsearch:7.17.15 | redis:6.2 | elasticsearch7 |
 | `magento 2.4.3*` | 7.4 | mysql:8.0 | docker.elastic.co/elasticsearch/elasticsearch:7.16.3 | redis:6.0 | elasticsearch7 |

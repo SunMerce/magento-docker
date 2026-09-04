@@ -161,7 +161,14 @@ case "$EDITION" in
     ;;
   magento)
     case "$VERSION" in
-      latest|2.4.8*|2.4.7*)
+      latest|2.4.9*)
+        PHP_VERSION=8.5
+        DB_IMAGE=mariadb:12.3
+        SEARCH_IMAGE=opensearchproject/opensearch:3
+        REDIS_IMAGE=valkey/valkey:9
+        MAGENTO_SEARCH_ENGINE=opensearch
+        ;;
+      2.4.8*|2.4.7*)
         PHP_VERSION=8.3
         DB_IMAGE=mysql:8.0
         SEARCH_IMAGE=opensearchproject/opensearch:2.12.0

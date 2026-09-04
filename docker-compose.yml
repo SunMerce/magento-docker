@@ -18,7 +18,7 @@ services:
     container_name: ${APP_PREFIX}-php
     links:
       - db
-      - redis
+      - cache
       - search
     extra_hosts:
       - "host.docker.internal:host-gateway"
@@ -53,9 +53,9 @@ services:
     volumes:
       - searchdata:/usr/share/opensearch/data
 
-  redis:
+  cache:
     image: ${REDIS_IMAGE:-redis:7.2}
-    container_name: ${APP_PREFIX}-redis
+    container_name: ${APP_PREFIX}-cache
     tty: true
 
 volumes:

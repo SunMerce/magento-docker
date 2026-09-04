@@ -25,5 +25,7 @@ if [ ! -f "$BASE_DIR/app/etc/env.php" ]; then
 --admin-firstname=Magento --admin-lastname=User --admin-email=user@example.com \
 --admin-user=admin --admin-password=admin123 --language=en_US \
 --currency=USD --timezone=America/Chicago --use-rewrites=1 \
+--cache-backend=redis --cache-backend-redis-server=cache --cache-backend-redis-db=0 \
+--page-cache=redis --page-cache-redis-server=cache --page-cache-redis-db=1 \
 $SEARCH_FLAGS
 fi

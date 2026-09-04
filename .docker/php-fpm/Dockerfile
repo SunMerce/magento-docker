@@ -23,17 +23,11 @@ RUN pecl install -o -f redis \
 RUN docker-php-ext-configure \
   gd --with-freetype=/usr/include/ --with-jpeg=/usr/include/
 
-RUN docker-php-ext-install \
-  bcmath \
-  gd \
-  intl \
-  pdo_mysql \
-  soap \
-  xsl \
-  opcache \
-  zip \
-  sockets \
-  ftp
+RUN extensions="bcmath gd intl pdo_mysql soap xsl zip sockets" \
+  && php_version="$(php -r 'echo PHP_MAJOR_VERSION, ".", PHP_MINOR_VERSION;')" \
+  && if dpkg --compare-versions "$php_version" lt 8.5; then extensions="$extensions opcache"; fi \
+  && if dpkg --compare-versions "$php_version" ge 8.3; then extensions="$extensions ftp"; fi \
+  && docker-php-ext-install $extensions
   
 RUN pecl install xdebug && docker-php-ext-enable xdebug
 

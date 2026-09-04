@@ -1,4 +1,4 @@
-FROM nginx:1.24
+FROM nginx:1.30
 
 RUN groupadd -g 1000 app \
  && useradd -g 1000 -u 1000 -d /var/www -s /bin/bash app
