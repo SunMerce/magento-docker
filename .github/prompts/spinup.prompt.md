@@ -18,7 +18,7 @@ Follow these steps **in order**. Step 1 is a hard gate — do not run `create.sh
   - **Fresh codebase** → ONLY NOW ask which edition + version (e.g. `magento 2.4.7-p5`, `mageos latest`), then run `./create.sh <edition> <version> --fresh` (official Adobe/Mage-OS `composer create-project` flow).
   - Do NOT decide for the user and do NOT default to `--fresh` just because `web/` is empty.
 - [ ] **2. (Fresh codebase only) Parse the edition/version** into `edition` (`magento` | `mageos`) and `version`, and check [docs/version-matrix.md](../../docs/version-matrix.md) for the recommended PHP, DB, search engine/image and Redis versions.
-  - If the version is missing from the matrix, look up the official Adobe system requirements, then add the new row to both `docs/version-matrix.md` and the `case` block in `create.sh`.
+  - If the version is missing from the matrix, look up the official Adobe system requirements, then add the new row to both `docs/version-matrix.md` and the `case` block in `create.sh`. Exception: Magento 2.4.3 and older are end-of-life and unsupported — do not add them.
   - For the own-repo path this step is handled by `./create.sh auto` — skip it.
 - [ ] **3. Run the helper** chosen in step 1:
   ```bash

@@ -18,7 +18,7 @@ Your job as an agent is to let the user say things like *"spin up Magento 2.4.7"
 ## Golden rules
 
 1. **All stack versions live in `.env` only.** Do not edit `docker-compose.yml` or Dockerfiles to change a version.
-2. **Always cross-check [docs/version-matrix.md](docs/version-matrix.md)** before picking PHP/DB/search/Redis/RabbitMQ versions. If the requested version is not in the matrix, look up Adobe's official system requirements and add the row to the matrix and to `create.sh`.
+2. **Always cross-check [docs/version-matrix.md](docs/version-matrix.md)** before picking PHP/DB/search/Redis/RabbitMQ versions. If the requested version is not in the matrix, look up Adobe's official system requirements and add the row to the matrix and to `create.sh`. Exception: Magento 2.4.3 and older are end-of-life and deliberately unsupported — do not add them; tell the user the oldest supported version is 2.4.4.
 3. **Prefer `./create.sh <edition> <version>`** — it is idempotent and keeps `.env`, the matrix and this file in sync by construction.
 4. **`web/` is the user's workspace — ASK BEFORE ANYTHING IS SCAFFOLDED.** The first thing you do on any spin-up request is ask: *"Do you have your own Magento repo to clone into `web/`, or should I scaffold a fresh codebase?"* This is a hard gate: do not run `create.sh` (other than `--no-install`) before the user answers. Own repo → also ask how to authenticate the clone: **GitHub PAT** (the user exports `GITHUB_TOKEN` in the terminal or types it at the script's masked prompt — never ask them to paste a token into chat) or their existing **gh/SSH sign-in**; then run `./create.sh auto --repo <their-repo-url>`. No repo → `create.sh --fresh` (official `composer create-project` flow). Never default to `--fresh` silently and never create a project over a user's intended repo location.
 5. `./web` is the document root; nginx needs `web/nginx.conf` (copy from `web/nginx.conf.sample` — `create.sh` does this).
@@ -95,7 +95,6 @@ Correlate the newest error with the failing request and identify the first actio
 
 ## Pitfalls
 
-- **Old Magento (< 2.4.2)** needs Composer 1-compatible plugins; inside the php container run `composer self-update --2.2` (or `--1`) if create-project fails.
 - **Elasticsearch images** ignore the OpenSearch env vars in compose (and vice versa) — this is intentional; `ES_JAVA_OPTS`/`OPENSEARCH_JAVA_OPTS` coexist.
 - **Search container memory**: OpenSearch is configured for 4 GB heap; lower `OPENSEARCH_JAVA_OPTS` on small machines.
 - **Installs made before the `queue` service existed** keep using the database queue: the installer is skipped once `app/etc/env.php` exists. To switch one to RabbitMQ, run `bin/magento setup:config:set --amqp-host=queue --amqp-port=5672 --amqp-user=magento --amqp-password=magento --amqp-virtualhost=/` and then `bin/magento setup:upgrade` in the php container.

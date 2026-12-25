@@ -19,9 +19,8 @@ reference AI agents must consult before configuring `.env`.
 | **Magento 2.4.6** (latest: p15) | 8.1 / 8.2 | mariadb:10.11 from p11; mariadb:10.6 before; mysql:8.0 up to p14 | opensearch:2 (`opensearch`); p15 also opensearch:3 | valkey:8 from p11; redis:7.0 / 7.2 up to p14 | 4.1 (p15: 4.3); 3.x before p10 | 2.2.26+ | Regular support ended August 2026. |
 | **Magento 2.4.5** | 8.1 | mysql:8.0, mariadb:10.4 | elasticsearch:7.17 (`elasticsearch7`) or opensearch:1.3 (`opensearch`) | redis:6.2 | 3.9 | 2.2 | |
 | **Magento 2.4.4** | 8.1 | mysql:8.0, mariadb:10.4 | elasticsearch:7.16/7.17 (`elasticsearch7`) or opensearch:1.2+ (`opensearch`) | redis:6.2 | 3.8 | 2.1 – 2.2 | First PHP 8.1-only line. |
-| **Magento 2.4.3** | 7.4 | mysql:8.0 | elasticsearch:7.16 (`elasticsearch7`) | redis:6.0 | 3.8 | 1.10 / 2.x | Last line supporting MySQL 8.0 without MariaDB. |
-| **Magento 2.4.0 – 2.4.2** | 7.3 / 7.4 | mysql:5.7 / 8.0 | elasticsearch:7.9 (`elasticsearch7`) | redis:5.0 | 3.8 | 1.x | Composer 1 plugins; may need `composer self-update --1`. |
-| **Magento 2.3.x** | 7.3 / 7.4 (2.3.7+) | mysql:5.7 | elasticsearch:6.8 (`elasticsearch6`) or 7.x for late patches | redis:5.0 | 3.7 / 3.8 | 1.x | EOL; only for legacy maintenance. |
+
+Magento 2.4.3 and older are end-of-life and not supported. `create.sh` rejects them; do not add them back.
 
 ## Defaults used by `create.sh`
 
@@ -44,9 +43,6 @@ versions each release's installer accepts (`app/etc/di.xml`).
 | `magento 2.4.6-p11` and later | 8.2 | mariadb:10.11 | opensearchproject/opensearch:2 | valkey/valkey:8 | rabbitmq:4.1 | opensearch |
 | `magento 2.4.6` to `2.4.6-p10` | 8.2 | mysql:8.0 | opensearchproject/opensearch:2 | redis:7.0 | rabbitmq:3.13 | opensearch |
 | `magento 2.4.5*/2.4.4*` | 8.1 | mysql:8.0 | docker.elastic.co/elasticsearch/elasticsearch:7.17.29 | redis:6.2 | rabbitmq:3.9 | elasticsearch7 |
-| `magento 2.4.3*` | 7.4 | mysql:8.0 | docker.elastic.co/elasticsearch/elasticsearch:7.16.3 | redis:6.0 | rabbitmq:3.8 | elasticsearch7 |
-| `magento 2.4.0/2.4.1/2.4.2` | 7.4 | mysql:5.7 | docker.elastic.co/elasticsearch/elasticsearch:7.9.3 | redis:5.0 | rabbitmq:3.8 | elasticsearch7 |
-| `magento 2.3*` | 7.3 | mysql:5.7 | docker.elastic.co/elasticsearch/elasticsearch:6.8.23 | redis:5.0 | rabbitmq:3.8 | elasticsearch6 |
 
 RabbitMQ exceptions: `2.4.8-p5`, `2.4.7-p10` and `2.4.6-p15` use `rabbitmq:4.3`; `2.4.7-p5` and `2.4.6-p10` use
 `rabbitmq:4.1`; `2.4.4*` uses `rabbitmq:3.8`.

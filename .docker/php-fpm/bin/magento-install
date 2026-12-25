@@ -9,7 +9,7 @@ if [ ! -f "$BASE_DIR/app/etc/env.php" ]; then
   echo "Running magento install"
 
   # Search engine flags depend on the engine configured in .env
-  # (MAGENTO_SEARCH_ENGINE: opensearch | elasticsearch8 | elasticsearch7 | elasticsearch6)
+  # (MAGENTO_SEARCH_ENGINE: opensearch | elasticsearch8 | elasticsearch7)
   SEARCH_FLAGS="--search-engine=${MAGENTO_SEARCH_ENGINE:-opensearch}"
   case "${MAGENTO_SEARCH_ENGINE:-opensearch}" in
     elasticsearch*)

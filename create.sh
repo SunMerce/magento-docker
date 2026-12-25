@@ -277,29 +277,8 @@ case "$EDITION" in
         RABBITMQ_IMAGE=rabbitmq:3.9
         MAGENTO_SEARCH_ENGINE=elasticsearch7
         ;;
-      2.4.3*)
-        PHP_VERSION=7.4
-        DB_IMAGE=mysql:8.0
-        SEARCH_IMAGE=docker.elastic.co/elasticsearch/elasticsearch:7.16.3
-        REDIS_IMAGE=redis:6.0
-        RABBITMQ_IMAGE=rabbitmq:3.8
-        MAGENTO_SEARCH_ENGINE=elasticsearch7
-        ;;
-      2.4.[0-2]|2.4.[0-2]-*)
-        PHP_VERSION=7.4
-        DB_IMAGE=mysql:5.7
-        SEARCH_IMAGE=docker.elastic.co/elasticsearch/elasticsearch:7.9.3
-        REDIS_IMAGE=redis:5.0
-        RABBITMQ_IMAGE=rabbitmq:3.8
-        MAGENTO_SEARCH_ENGINE=elasticsearch7
-        ;;
-      2.3*)
-        PHP_VERSION=7.3
-        DB_IMAGE=mysql:5.7
-        SEARCH_IMAGE=docker.elastic.co/elasticsearch/elasticsearch:6.8.23
-        REDIS_IMAGE=redis:5.0
-        RABBITMQ_IMAGE=rabbitmq:3.8
-        MAGENTO_SEARCH_ENGINE=elasticsearch6
+      1.*|2.[0-3]|2.[0-3].*|2.4.[0-3]|2.4.[0-3]-*)
+        die "magento ${VERSION} is end-of-life and not supported here — use 2.4.4 or newer"
         ;;
       *)
         die "unknown magento version '$VERSION' — add it to docs/version-matrix.md and this script"
