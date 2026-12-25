@@ -29,24 +29,27 @@ Sources, last checked 2026-12-25: Adobe system requirements,
 [Mage-OS system requirements](https://devdocs.mage-os.org/docs/main/system-requirements), and the database
 versions each release's installer accepts (`app/etc/di.xml`).
 
-| Request | PHP_VERSION | DB_IMAGE | SEARCH_IMAGE | REDIS_IMAGE | MAGENTO_SEARCH_ENGINE |
-|---|---|---|---|---|---|
-| `mageos latest/4.*/3.*` | 8.4 | mariadb:11.8 | opensearchproject/opensearch:3 | valkey/valkey:8 | opensearch |
-| `mageos 2.*/1.3*` | 8.4 | mysql:8.4 | opensearchproject/opensearch:3 | valkey/valkey:8 | opensearch |
-| `mageos 1.1*/1.2*` | 8.4 | mysql:8.4 | opensearchproject/opensearch:2 | valkey/valkey:8 | opensearch |
-| `mageos 1.0.2 – 1.0.6` | 8.3 | mysql:8.0 | opensearchproject/opensearch:2 | redis:7.2 | opensearch |
-| `mageos 1.0.0/1.0.1` | 8.2 | mysql:8.0 | opensearchproject/opensearch:2 | redis:7.0 | opensearch |
-| `magento latest/2.4.9*/2.4.10*` | 8.5 | mariadb:12.3 | opensearchproject/opensearch:3 | valkey/valkey:9 | opensearch |
-| `magento 2.4.8-p2` and later | 8.4 | mysql:8.4 | opensearchproject/opensearch:3 | valkey/valkey:8 | opensearch |
-| `magento 2.4.8/2.4.8-p1` | 8.4 | mysql:8.4 | opensearchproject/opensearch:2 | valkey/valkey:8 | opensearch |
-| `magento 2.4.7-p6` and later | 8.3 | mariadb:10.11 | opensearchproject/opensearch:2 | valkey/valkey:8 | opensearch |
-| `magento 2.4.7` to `2.4.7-p5` | 8.3 | mysql:8.0 | opensearchproject/opensearch:2 | redis:7.2 | opensearch |
-| `magento 2.4.6-p11` and later | 8.2 | mariadb:10.11 | opensearchproject/opensearch:2 | valkey/valkey:8 | opensearch |
-| `magento 2.4.6` to `2.4.6-p10` | 8.2 | mysql:8.0 | opensearchproject/opensearch:2 | redis:7.0 | opensearch |
-| `magento 2.4.5*/2.4.4*` | 8.1 | mysql:8.0 | docker.elastic.co/elasticsearch/elasticsearch:7.17.29 | redis:6.2 | elasticsearch7 |
-| `magento 2.4.3*` | 7.4 | mysql:8.0 | docker.elastic.co/elasticsearch/elasticsearch:7.16.3 | redis:6.0 | elasticsearch7 |
-| `magento 2.4.0/2.4.1/2.4.2` | 7.4 | mysql:5.7 | docker.elastic.co/elasticsearch/elasticsearch:7.9.3 | redis:5.0 | elasticsearch7 |
-| `magento 2.3*` | 7.3 | mysql:5.7 | docker.elastic.co/elasticsearch/elasticsearch:6.8.23 | redis:5.0 | elasticsearch6 |
+| Request | PHP_VERSION | DB_IMAGE | SEARCH_IMAGE | REDIS_IMAGE | RABBITMQ_IMAGE | MAGENTO_SEARCH_ENGINE |
+|---|---|---|---|---|---|---|
+| `mageos latest/4.*/3.*` | 8.4 | mariadb:11.8 | opensearchproject/opensearch:3 | valkey/valkey:8 | rabbitmq:4.2 | opensearch |
+| `mageos 2.*/1.3*` | 8.4 | mysql:8.4 | opensearchproject/opensearch:3 | valkey/valkey:8 | rabbitmq:4.1 | opensearch |
+| `mageos 1.1*/1.2*` | 8.4 | mysql:8.4 | opensearchproject/opensearch:2 | valkey/valkey:8 | rabbitmq:4.1 | opensearch |
+| `mageos 1.0.2 – 1.0.6` | 8.3 | mysql:8.0 | opensearchproject/opensearch:2 | redis:7.2 | rabbitmq:3.13 | opensearch |
+| `mageos 1.0.0/1.0.1` | 8.2 | mysql:8.0 | opensearchproject/opensearch:2 | redis:7.0 | rabbitmq:3.13 | opensearch |
+| `magento latest/2.4.9*/2.4.10*` | 8.5 | mariadb:12.3 | opensearchproject/opensearch:3 | valkey/valkey:9 | rabbitmq:4.3 | opensearch |
+| `magento 2.4.8-p2` and later | 8.4 | mysql:8.4 | opensearchproject/opensearch:3 | valkey/valkey:8 | rabbitmq:4.1 | opensearch |
+| `magento 2.4.8/2.4.8-p1` | 8.4 | mysql:8.4 | opensearchproject/opensearch:2 | valkey/valkey:8 | rabbitmq:4.1 | opensearch |
+| `magento 2.4.7-p6` and later | 8.3 | mariadb:10.11 | opensearchproject/opensearch:2 | valkey/valkey:8 | rabbitmq:4.1 | opensearch |
+| `magento 2.4.7` to `2.4.7-p5` | 8.3 | mysql:8.0 | opensearchproject/opensearch:2 | redis:7.2 | rabbitmq:3.13 | opensearch |
+| `magento 2.4.6-p11` and later | 8.2 | mariadb:10.11 | opensearchproject/opensearch:2 | valkey/valkey:8 | rabbitmq:4.1 | opensearch |
+| `magento 2.4.6` to `2.4.6-p10` | 8.2 | mysql:8.0 | opensearchproject/opensearch:2 | redis:7.0 | rabbitmq:3.13 | opensearch |
+| `magento 2.4.5*/2.4.4*` | 8.1 | mysql:8.0 | docker.elastic.co/elasticsearch/elasticsearch:7.17.29 | redis:6.2 | rabbitmq:3.9 | elasticsearch7 |
+| `magento 2.4.3*` | 7.4 | mysql:8.0 | docker.elastic.co/elasticsearch/elasticsearch:7.16.3 | redis:6.0 | rabbitmq:3.8 | elasticsearch7 |
+| `magento 2.4.0/2.4.1/2.4.2` | 7.4 | mysql:5.7 | docker.elastic.co/elasticsearch/elasticsearch:7.9.3 | redis:5.0 | rabbitmq:3.8 | elasticsearch7 |
+| `magento 2.3*` | 7.3 | mysql:5.7 | docker.elastic.co/elasticsearch/elasticsearch:6.8.23 | redis:5.0 | rabbitmq:3.8 | elasticsearch6 |
+
+RabbitMQ exceptions: `2.4.8-p5`, `2.4.7-p10` and `2.4.6-p15` use `rabbitmq:4.3`; `2.4.7-p5` and `2.4.6-p10` use
+`rabbitmq:4.1`; `2.4.4*` uses `rabbitmq:3.8`.
 
 ## Codebase sources
 

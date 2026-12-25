@@ -11,7 +11,7 @@ This repo ships agent files so you can use AI agent (Copilot, Cursor, Claude, et
 
 `Switch this project to Magento 2.4.6`
 
-The agent picks the recommended server dependencies (PHP, MySQL/MariaDB, OpenSearch/Elasticsearch, Redis) from [docs/version-matrix.md](docs/version-matrix.md), writes them to `.env`, scaffolds the codebase, builds and boots the stack.
+The agent picks the recommended server dependencies (PHP, MySQL/MariaDB, OpenSearch/Elasticsearch, Redis/Valkey, RabbitMQ) from [docs/version-matrix.md](docs/version-matrix.md), writes them to `.env`, scaffolds the codebase, builds and boots the stack.
 
 * [AGENTS.md](AGENTS.md) — operating manual for AI agents (workflows, rules, pitfalls)
 * [.github/copilot-instructions.md](.github/copilot-instructions.md) — repo rules for GitHub Copilot
@@ -68,6 +68,9 @@ It technically would run in other operating system as well, but this project doe
 Simply attach the php container with running this command in terminal `docker exec -it ma-php bash` (replace ma with your own project prefix if changed), then you can run any `bin/magento` or `composer` command in the php container
 ### How do I manage mysql DB
 Install mysql workbench, in the workbench, add a new connection to the magento db. the default port is 3316, default db/user/password are all `magento`
+You can also use the client in the php container: `docker compose exec php mysql -h db -u magento -pmagento magento`
+### How do I use the message queue
+New installs are connected to RabbitMQ automatically (host `queue`, user/password `magento`). List the queues with `docker compose exec queue rabbitmqctl list_queues`, and process messages with `docker compose exec php bin/magento queue:consumers:start <consumer>` (see `queue:consumers:list` for names)
 ### How do I run a local domain and/or HTTPS
 If you prefer having a domain or SSL for local developemtn, use a reverse proxy. I find caddy works great for me.
 After you have reverse proxy pointing to the ip+port, update base url to the local domain in core_config_data table

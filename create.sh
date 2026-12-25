@@ -160,6 +160,7 @@ case "$EDITION" in
         DB_IMAGE=mariadb:11.8
         SEARCH_IMAGE=opensearchproject/opensearch:3
         REDIS_IMAGE=valkey/valkey:8
+        RABBITMQ_IMAGE=rabbitmq:4.2
         MAGENTO_SEARCH_ENGINE=opensearch
         ;;
       2.*|1.3*)
@@ -168,6 +169,7 @@ case "$EDITION" in
         DB_IMAGE=mysql:8.4
         SEARCH_IMAGE=opensearchproject/opensearch:3
         REDIS_IMAGE=valkey/valkey:8
+        RABBITMQ_IMAGE=rabbitmq:4.1
         MAGENTO_SEARCH_ENGINE=opensearch
         ;;
       1.1*|1.2*)
@@ -176,6 +178,7 @@ case "$EDITION" in
         DB_IMAGE=mysql:8.4
         SEARCH_IMAGE=opensearchproject/opensearch:2
         REDIS_IMAGE=valkey/valkey:8
+        RABBITMQ_IMAGE=rabbitmq:4.1
         MAGENTO_SEARCH_ENGINE=opensearch
         ;;
       1.0.0|1.0.1)
@@ -184,6 +187,7 @@ case "$EDITION" in
         DB_IMAGE=mysql:8.0
         SEARCH_IMAGE=opensearchproject/opensearch:2
         REDIS_IMAGE=redis:7.0
+        RABBITMQ_IMAGE=rabbitmq:3.13
         MAGENTO_SEARCH_ENGINE=opensearch
         ;;
       1.0*)
@@ -192,6 +196,7 @@ case "$EDITION" in
         DB_IMAGE=mysql:8.0
         SEARCH_IMAGE=opensearchproject/opensearch:2
         REDIS_IMAGE=redis:7.2
+        RABBITMQ_IMAGE=rabbitmq:3.13
         MAGENTO_SEARCH_ENGINE=opensearch
         ;;
       *)
@@ -207,6 +212,7 @@ case "$EDITION" in
         DB_IMAGE=mariadb:12.3
         SEARCH_IMAGE=opensearchproject/opensearch:3
         REDIS_IMAGE=valkey/valkey:9
+        RABBITMQ_IMAGE=rabbitmq:4.3
         MAGENTO_SEARCH_ENGINE=opensearch
         ;;
       2.4.8|2.4.8-p1|2.4.8-beta*)
@@ -215,6 +221,7 @@ case "$EDITION" in
         DB_IMAGE=mysql:8.4
         SEARCH_IMAGE=opensearchproject/opensearch:2
         REDIS_IMAGE=valkey/valkey:8
+        RABBITMQ_IMAGE=rabbitmq:4.1
         MAGENTO_SEARCH_ENGINE=opensearch
         ;;
       2.4.8*)
@@ -223,6 +230,7 @@ case "$EDITION" in
         DB_IMAGE=mysql:8.4
         SEARCH_IMAGE=opensearchproject/opensearch:3
         REDIS_IMAGE=valkey/valkey:8
+        RABBITMQ_IMAGE=rabbitmq:4.1
         MAGENTO_SEARCH_ENGINE=opensearch
         ;;
       2.4.7-p[6-9]|2.4.7-p[1-9][0-9])
@@ -231,6 +239,7 @@ case "$EDITION" in
         DB_IMAGE=mariadb:10.11
         SEARCH_IMAGE=opensearchproject/opensearch:2
         REDIS_IMAGE=valkey/valkey:8
+        RABBITMQ_IMAGE=rabbitmq:4.1
         MAGENTO_SEARCH_ENGINE=opensearch
         ;;
       2.4.7*)
@@ -239,6 +248,7 @@ case "$EDITION" in
         DB_IMAGE=mysql:8.0
         SEARCH_IMAGE=opensearchproject/opensearch:2
         REDIS_IMAGE=redis:7.2
+        RABBITMQ_IMAGE=rabbitmq:3.13
         MAGENTO_SEARCH_ENGINE=opensearch
         ;;
       2.4.6-p1[1-9])
@@ -247,6 +257,7 @@ case "$EDITION" in
         DB_IMAGE=mariadb:10.11
         SEARCH_IMAGE=opensearchproject/opensearch:2
         REDIS_IMAGE=valkey/valkey:8
+        RABBITMQ_IMAGE=rabbitmq:4.1
         MAGENTO_SEARCH_ENGINE=opensearch
         ;;
       2.4.6*)
@@ -255,6 +266,7 @@ case "$EDITION" in
         DB_IMAGE=mysql:8.0
         SEARCH_IMAGE=opensearchproject/opensearch:2
         REDIS_IMAGE=redis:7.0
+        RABBITMQ_IMAGE=rabbitmq:3.13
         MAGENTO_SEARCH_ENGINE=opensearch
         ;;
       2.4.5*|2.4.4*)
@@ -262,6 +274,7 @@ case "$EDITION" in
         DB_IMAGE=mysql:8.0
         SEARCH_IMAGE=docker.elastic.co/elasticsearch/elasticsearch:7.17.29
         REDIS_IMAGE=redis:6.2
+        RABBITMQ_IMAGE=rabbitmq:3.9
         MAGENTO_SEARCH_ENGINE=elasticsearch7
         ;;
       2.4.3*)
@@ -269,6 +282,7 @@ case "$EDITION" in
         DB_IMAGE=mysql:8.0
         SEARCH_IMAGE=docker.elastic.co/elasticsearch/elasticsearch:7.16.3
         REDIS_IMAGE=redis:6.0
+        RABBITMQ_IMAGE=rabbitmq:3.8
         MAGENTO_SEARCH_ENGINE=elasticsearch7
         ;;
       2.4.[0-2]|2.4.[0-2]-*)
@@ -276,6 +290,7 @@ case "$EDITION" in
         DB_IMAGE=mysql:5.7
         SEARCH_IMAGE=docker.elastic.co/elasticsearch/elasticsearch:7.9.3
         REDIS_IMAGE=redis:5.0
+        RABBITMQ_IMAGE=rabbitmq:3.8
         MAGENTO_SEARCH_ENGINE=elasticsearch7
         ;;
       2.3*)
@@ -283,6 +298,7 @@ case "$EDITION" in
         DB_IMAGE=mysql:5.7
         SEARCH_IMAGE=docker.elastic.co/elasticsearch/elasticsearch:6.8.23
         REDIS_IMAGE=redis:5.0
+        RABBITMQ_IMAGE=rabbitmq:3.8
         MAGENTO_SEARCH_ENGINE=elasticsearch6
         ;;
       *)
@@ -295,11 +311,19 @@ case "$EDITION" in
     ;;
 esac
 
+# RabbitMQ support changed in patch releases that otherwise share a stack above
+case "$EDITION $VERSION" in
+  "magento 2.4.8-p5"|"magento 2.4.7-p10"|"magento 2.4.6-p15") RABBITMQ_IMAGE=rabbitmq:4.3 ;;
+  "magento 2.4.7-p5"|"magento 2.4.6-p10")                     RABBITMQ_IMAGE=rabbitmq:4.1 ;;
+  "magento 2.4.4"*)                                           RABBITMQ_IMAGE=rabbitmq:3.8 ;;
+esac
+
 echo "==> Stack for ${EDITION} ${VERSION}:"
 echo "    PHP_VERSION=${PHP_VERSION}"
 echo "    DB_IMAGE=${DB_IMAGE}"
 echo "    SEARCH_IMAGE=${SEARCH_IMAGE}"
 echo "    REDIS_IMAGE=${REDIS_IMAGE}"
+echo "    RABBITMQ_IMAGE=${RABBITMQ_IMAGE}"
 echo "    MAGENTO_SEARCH_ENGINE=${MAGENTO_SEARCH_ENGINE}"
 
 # --- Refuse to boot one database engine on another engine's data --------------
@@ -329,6 +353,7 @@ upsert_env PHP_VERSION "$PHP_VERSION"
 upsert_env DB_IMAGE "$DB_IMAGE"
 upsert_env SEARCH_IMAGE "$SEARCH_IMAGE"
 upsert_env REDIS_IMAGE "$REDIS_IMAGE"
+upsert_env RABBITMQ_IMAGE "$RABBITMQ_IMAGE"
 upsert_env MAGENTO_SEARCH_ENGINE "$MAGENTO_SEARCH_ENGINE"
 
 # --- Build --------------------------------------------------------------------

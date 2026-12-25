@@ -1,0 +1,4 @@
+# The MySQL images use a self-signed certificate, which newer MariaDB clients
+# reject by default. "loose-" lets clients without this option ignore it.
+[client]
+loose-ssl-verify-server-cert=0

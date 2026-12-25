@@ -14,7 +14,8 @@ RUN apt-get update \
     libpng-dev \
     libxslt1-dev \
     libzip-dev \
-    curl git
+    curl git \
+    default-mysql-client
 
 RUN pecl install -o -f redis \
 &&  rm -rf /tmp/pear \
@@ -48,6 +49,7 @@ ENV PHP_PM_MAX_SPARE_SERVERS 6
 COPY conf/www.conf /usr/local/etc/php-fpm.d/
 COPY conf/php.ini /usr/local/etc/php/
 COPY conf/xdebug.ini /usr/local/etc/php/
+COPY conf/mysql-client.cnf /etc/mysql/conf.d/
 COPY bin/magento-install /usr/local/bin/
 COPY bin/start /usr/local/bin/
 

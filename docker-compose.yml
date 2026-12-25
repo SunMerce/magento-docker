@@ -20,6 +20,11 @@ services:
       - db
       - cache
       - search
+      - queue
+    depends_on:
+      # setup:install fails if RabbitMQ is not accepting connections yet
+      queue:
+        condition: service_healthy
     extra_hosts:
       - "host.docker.internal:host-gateway"
     environment:
@@ -58,6 +63,24 @@ services:
     container_name: ${APP_PREFIX}-cache
     tty: true
 
+  queue:
+    image: ${RABBITMQ_IMAGE:-rabbitmq:4.1}
+    container_name: ${APP_PREFIX}-queue
+    # RabbitMQ stores its data under the node name, so the hostname must stay fixed
+    hostname: queue
+    environment:
+      - RABBITMQ_DEFAULT_USER=magento
+      - RABBITMQ_DEFAULT_PASS=magento
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 30s
+    volumes:
+      - queuedata:/var/lib/rabbitmq
+
 volumes:
   dbdata: {}
   searchdata: {}
+  queuedata: {}

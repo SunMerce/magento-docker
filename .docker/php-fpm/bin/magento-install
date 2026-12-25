@@ -27,5 +27,6 @@ if [ ! -f "$BASE_DIR/app/etc/env.php" ]; then
 --currency=USD --timezone=America/Chicago --use-rewrites=1 \
 --cache-backend=redis --cache-backend-redis-server=cache --cache-backend-redis-db=0 \
 --page-cache=redis --page-cache-redis-server=cache --page-cache-redis-db=1 \
+--amqp-host=queue --amqp-port=5672 --amqp-user=magento --amqp-password=magento --amqp-virtualhost=/ \
 $SEARCH_FLAGS
 fi

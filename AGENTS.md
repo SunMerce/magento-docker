@@ -7,8 +7,8 @@ Your job as an agent is to let the user say things like *"spin up Magento 2.4.7"
 
 | Path | Purpose |
 |---|---|
-| [docker-compose.yml](docker-compose.yml) | Services: `app` (nginx), `php` (php-fpm), `db`, `search`, `cache` (Redis/Valkey). Images/versions come from `.env` — never hardcode versions here. |
-| [.env](.env) | Single source of truth for `APP_PREFIX`, ports, and stack versions (`PHP_VERSION`, `DB_IMAGE`, `SEARCH_IMAGE`, `REDIS_IMAGE`, `MAGENTO_SEARCH_ENGINE`). |
+| [docker-compose.yml](docker-compose.yml) | Services: `app` (nginx), `php` (php-fpm), `db`, `search`, `cache` (Redis/Valkey), `queue` (RabbitMQ). Images/versions come from `.env` — never hardcode versions here. |
+| [.env](.env) | Single source of truth for `APP_PREFIX`, ports, and stack versions (`PHP_VERSION`, `DB_IMAGE`, `SEARCH_IMAGE`, `REDIS_IMAGE`, `RABBITMQ_IMAGE`, `MAGENTO_SEARCH_ENGINE`). |
 | [.docker/php-fpm/Dockerfile](.docker/php-fpm/Dockerfile) | PHP-FPM image. PHP version comes from the `PHP_VERSION` build arg. |
 | [.docker/php-fpm/bin/magento-install](.docker/php-fpm/bin/magento-install) | Runs on php container start; installs Magento automatically when `app/etc/env.php` is missing. Search engine flags derive from `MAGENTO_SEARCH_ENGINE`. |
 | [docs/version-matrix.md](docs/version-matrix.md) | The dependency matrix (PHP / DB / search / Redis/Valkey / RabbitMQ / Composer per release line). **Always consult it before choosing versions.** |
@@ -18,7 +18,7 @@ Your job as an agent is to let the user say things like *"spin up Magento 2.4.7"
 ## Golden rules
 
 1. **All stack versions live in `.env` only.** Do not edit `docker-compose.yml` or Dockerfiles to change a version.
-2. **Always cross-check [docs/version-matrix.md](docs/version-matrix.md)** before picking PHP/DB/search/Redis versions. If the requested version is not in the matrix, look up Adobe's official system requirements and add the row to the matrix and to `create.sh`.
+2. **Always cross-check [docs/version-matrix.md](docs/version-matrix.md)** before picking PHP/DB/search/Redis/RabbitMQ versions. If the requested version is not in the matrix, look up Adobe's official system requirements and add the row to the matrix and to `create.sh`.
 3. **Prefer `./create.sh <edition> <version>`** — it is idempotent and keeps `.env`, the matrix and this file in sync by construction.
 4. **`web/` is the user's workspace — ASK BEFORE ANYTHING IS SCAFFOLDED.** The first thing you do on any spin-up request is ask: *"Do you have your own Magento repo to clone into `web/`, or should I scaffold a fresh codebase?"* This is a hard gate: do not run `create.sh` (other than `--no-install`) before the user answers. Own repo → also ask how to authenticate the clone: **GitHub PAT** (the user exports `GITHUB_TOKEN` in the terminal or types it at the script's masked prompt — never ask them to paste a token into chat) or their existing **gh/SSH sign-in**; then run `./create.sh auto --repo <their-repo-url>`. No repo → `create.sh --fresh` (official `composer create-project` flow). Never default to `--fresh` silently and never create a project over a user's intended repo location.
 5. `./web` is the document root; nginx needs `web/nginx.conf` (copy from `web/nginx.conf.sample` — `create.sh` does this).
@@ -90,7 +90,7 @@ Correlate the newest error with the failing request and identify the first actio
 ## Workflow: common tasks
 
 - **Run CLI**: `docker exec -it ${APP_PREFIX}-php bash`, then `bin/magento ...` or `composer ...`.
-- **Switch versions for a fresh install**: with the user's approval, reset data first with `docker compose down -v` (destroys DB + search volumes), then run `./create.sh <edition> <version>`. The script stops without changing `.env` if the new version needs a different database engine (MySQL vs MariaDB) and a database volume still exists. Never remove that volume without asking.
+- **Switch versions for a fresh install**: with the user's approval, reset data first with `docker compose down -v` (destroys DB + search + queue volumes), then run `./create.sh <edition> <version>`. The script stops without changing `.env` if the new version needs a different database engine (MySQL vs MariaDB) and a database volume still exists. Never remove that volume without asking.
 - **Multiple projects**: clone the repo per project; give each a unique `APP_PREFIX`, `WEB_PORT`, `DB_PORT` in `.env`.
 
 ## Pitfalls
@@ -98,5 +98,7 @@ Correlate the newest error with the failing request and identify the first actio
 - **Old Magento (< 2.4.2)** needs Composer 1-compatible plugins; inside the php container run `composer self-update --2.2` (or `--1`) if create-project fails.
 - **Elasticsearch images** ignore the OpenSearch env vars in compose (and vice versa) — this is intentional; `ES_JAVA_OPTS`/`OPENSEARCH_JAVA_OPTS` coexist.
 - **Search container memory**: OpenSearch is configured for 4 GB heap; lower `OPENSEARCH_JAVA_OPTS` on small machines.
+- **Installs made before the `queue` service existed** keep using the database queue: the installer is skipped once `app/etc/env.php` exists. To switch one to RabbitMQ, run `bin/magento setup:config:set --amqp-host=queue --amqp-port=5672 --amqp-user=magento --amqp-password=magento --amqp-virtualhost=/` and then `bin/magento setup:upgrade` in the php container.
+- **RabbitMQ version jumps**: RabbitMQ may refuse to start on data from a much older or newer version, and `php` waits for `queue` to be healthy. Check `docker compose logs --tail=50 queue`. Resetting only the `queuedata` volume fixes it but drops pending messages, so ask first, then run `bin/magento setup:upgrade` to recreate the queues.
 - **Xdebug** is enabled in the php image; disable `xdebug.ini` for performance-sensitive work.
 - The first boot runs `composer update && bin/magento setup:upgrade && setup:install` inside the php container and can take several minutes. Use the bounded health and `setup:db:status` checks above; use finite recent logs only for diagnosis.
