@@ -126,7 +126,7 @@ if [ "$EDITION" = "auto" ]; then
     fi
 
     DETECTED="$(grep -oE '"(mage-os|magento)/product-(community|enterprise)-edition"[^,]*"[0-9]+\.[0-9]+(\.[0-9]+)?(-p[0-9]+)?"' web/composer.json web/composer.lock 2>/dev/null \
-      | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?(-p[0-9]+)?' | sort -V | tail -1)"
+      | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?(-p[0-9]+)?' | sort -V | tail -1 || true)"
     if [ -n "$DETECTED" ]; then
       echo "==> Detected ${EDITION} ${DETECTED} in ./web"
       VERSION="$DETECTED"
@@ -152,40 +152,115 @@ fi
 # --- Resolve dependency matrix (keep in sync with docs/version-matrix.md) ----
 case "$EDITION" in
   mageos)
-    # Mage-OS 1.x mirrors the Magento 2.4.7/2.4.8 tech stack
-    PHP_VERSION=8.3
-    DB_IMAGE=mysql:8.0
-    SEARCH_IMAGE=opensearchproject/opensearch:2.12.0
-    REDIS_IMAGE=redis:7.2
-    MAGENTO_SEARCH_ENGINE=opensearch
+    # Mage-OS has its own version numbers; each line tracks a Magento release.
+    case "$VERSION" in
+      latest|4.*|3.*)
+        # Based on 2.4.9; versions follow Mage-OS's own tested services
+        PHP_VERSION=8.4
+        DB_IMAGE=mariadb:11.8
+        SEARCH_IMAGE=opensearchproject/opensearch:3
+        REDIS_IMAGE=valkey/valkey:8
+        MAGENTO_SEARCH_ENGINE=opensearch
+        ;;
+      2.*|1.3*)
+        # Based on 2.4.8-p2 to 2.4.8-p5
+        PHP_VERSION=8.4
+        DB_IMAGE=mysql:8.4
+        SEARCH_IMAGE=opensearchproject/opensearch:3
+        REDIS_IMAGE=valkey/valkey:8
+        MAGENTO_SEARCH_ENGINE=opensearch
+        ;;
+      1.1*|1.2*)
+        # Based on 2.4.8 and 2.4.8-p1
+        PHP_VERSION=8.4
+        DB_IMAGE=mysql:8.4
+        SEARCH_IMAGE=opensearchproject/opensearch:2
+        REDIS_IMAGE=valkey/valkey:8
+        MAGENTO_SEARCH_ENGINE=opensearch
+        ;;
+      1.0.0|1.0.1)
+        # Based on 2.4.6; Composer rejects PHP 8.3+
+        PHP_VERSION=8.2
+        DB_IMAGE=mysql:8.0
+        SEARCH_IMAGE=opensearchproject/opensearch:2
+        REDIS_IMAGE=redis:7.0
+        MAGENTO_SEARCH_ENGINE=opensearch
+        ;;
+      1.0*)
+        # Based on 2.4.7-p1 to 2.4.7-p4
+        PHP_VERSION=8.3
+        DB_IMAGE=mysql:8.0
+        SEARCH_IMAGE=opensearchproject/opensearch:2
+        REDIS_IMAGE=redis:7.2
+        MAGENTO_SEARCH_ENGINE=opensearch
+        ;;
+      *)
+        die "unknown mageos version '$VERSION' — add it to docs/version-matrix.md and this script"
+        ;;
+    esac
     ;;
   magento)
     case "$VERSION" in
-      latest|2.4.9*)
+      latest|2.4.9*|2.4.10*)
+        # 2.4.10 is alpha-only so far; 'latest' installs the newest stable
         PHP_VERSION=8.5
         DB_IMAGE=mariadb:12.3
         SEARCH_IMAGE=opensearchproject/opensearch:3
         REDIS_IMAGE=valkey/valkey:9
         MAGENTO_SEARCH_ENGINE=opensearch
         ;;
-      2.4.8*|2.4.7*)
+      2.4.8|2.4.8-p1|2.4.8-beta*)
+        # OpenSearch 3 is supported from 2.4.8-p2
+        PHP_VERSION=8.4
+        DB_IMAGE=mysql:8.4
+        SEARCH_IMAGE=opensearchproject/opensearch:2
+        REDIS_IMAGE=valkey/valkey:8
+        MAGENTO_SEARCH_ENGINE=opensearch
+        ;;
+      2.4.8*)
+        # 2.4.8-p2 and later
+        PHP_VERSION=8.4
+        DB_IMAGE=mysql:8.4
+        SEARCH_IMAGE=opensearchproject/opensearch:3
+        REDIS_IMAGE=valkey/valkey:8
+        MAGENTO_SEARCH_ENGINE=opensearch
+        ;;
+      2.4.7-p[6-9]|2.4.7-p[1-9][0-9])
+        # MariaDB 10.11 and Valkey are supported from 2.4.7-p6
+        PHP_VERSION=8.3
+        DB_IMAGE=mariadb:10.11
+        SEARCH_IMAGE=opensearchproject/opensearch:2
+        REDIS_IMAGE=valkey/valkey:8
+        MAGENTO_SEARCH_ENGINE=opensearch
+        ;;
+      2.4.7*)
+        # 2.4.7 to 2.4.7-p5
         PHP_VERSION=8.3
         DB_IMAGE=mysql:8.0
-        SEARCH_IMAGE=opensearchproject/opensearch:2.12.0
+        SEARCH_IMAGE=opensearchproject/opensearch:2
         REDIS_IMAGE=redis:7.2
         MAGENTO_SEARCH_ENGINE=opensearch
         ;;
+      2.4.6-p1[1-9])
+        # MariaDB 10.11 and Valkey are supported from 2.4.6-p11
+        PHP_VERSION=8.2
+        DB_IMAGE=mariadb:10.11
+        SEARCH_IMAGE=opensearchproject/opensearch:2
+        REDIS_IMAGE=valkey/valkey:8
+        MAGENTO_SEARCH_ENGINE=opensearch
+        ;;
       2.4.6*)
+        # 2.4.6 to 2.4.6-p10
         PHP_VERSION=8.2
         DB_IMAGE=mysql:8.0
-        SEARCH_IMAGE=opensearchproject/opensearch:2.12.0
+        SEARCH_IMAGE=opensearchproject/opensearch:2
         REDIS_IMAGE=redis:7.0
         MAGENTO_SEARCH_ENGINE=opensearch
         ;;
       2.4.5*|2.4.4*)
         PHP_VERSION=8.1
         DB_IMAGE=mysql:8.0
-        SEARCH_IMAGE=docker.elastic.co/elasticsearch/elasticsearch:7.17.15
+        SEARCH_IMAGE=docker.elastic.co/elasticsearch/elasticsearch:7.17.29
         REDIS_IMAGE=redis:6.2
         MAGENTO_SEARCH_ENGINE=elasticsearch7
         ;;
@@ -196,7 +271,7 @@ case "$EDITION" in
         REDIS_IMAGE=redis:6.0
         MAGENTO_SEARCH_ENGINE=elasticsearch7
         ;;
-      2.4.[0-2]*)
+      2.4.[0-2]|2.4.[0-2]-*)
         PHP_VERSION=7.4
         DB_IMAGE=mysql:5.7
         SEARCH_IMAGE=docker.elastic.co/elasticsearch/elasticsearch:7.9.3
@@ -226,6 +301,20 @@ echo "    DB_IMAGE=${DB_IMAGE}"
 echo "    SEARCH_IMAGE=${SEARCH_IMAGE}"
 echo "    REDIS_IMAGE=${REDIS_IMAGE}"
 echo "    MAGENTO_SEARCH_ENGINE=${MAGENTO_SEARCH_ENGINE}"
+
+# --- Refuse to boot one database engine on another engine's data --------------
+# MySQL and MariaDB data directories are not interchangeable.
+db_engine() { local i="${1%%:*}"; echo "${i##*/}"; }
+OLD_DB_IMAGE="$(sed -n 's/^DB_IMAGE=//p' .env 2>/dev/null || true)"
+if [ -n "$OLD_DB_IMAGE" ] && [ "$(db_engine "$OLD_DB_IMAGE")" != "$(db_engine "$DB_IMAGE")" ]; then
+  PROJECT="$(docker compose config 2>/dev/null | sed -n 's/^name: //p')"
+  DB_VOLUME="$(docker volume ls -q --filter "label=com.docker.compose.project=${PROJECT}" --filter "label=com.docker.compose.volume=dbdata")"
+  if [ -n "$PROJECT" ] && [ -n "$DB_VOLUME" ]; then
+    die "database volume '${DB_VOLUME}' was created for ${OLD_DB_IMAGE}, but this version uses ${DB_IMAGE}.
+  .env was not changed. Export any data you need, then remove the old volumes and re-run:
+      docker compose down -v    # DESTROYS the database and search data"
+  fi
+fi
 
 # --- Write .env (preserve APP_PREFIX / ports) --------------------------------
 touch .env

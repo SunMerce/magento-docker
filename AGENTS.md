@@ -90,7 +90,7 @@ Correlate the newest error with the failing request and identify the first actio
 ## Workflow: common tasks
 
 - **Run CLI**: `docker exec -it ${APP_PREFIX}-php bash`, then `bin/magento ...` or `composer ...`.
-- **Switch versions for a fresh install**: `./create.sh <edition> <version>`, then reset data with `docker compose down -v` (destroys DB + search volumes) before `up` again.
+- **Switch versions for a fresh install**: with the user's approval, reset data first with `docker compose down -v` (destroys DB + search volumes), then run `./create.sh <edition> <version>`. The script stops without changing `.env` if the new version needs a different database engine (MySQL vs MariaDB) and a database volume still exists. Never remove that volume without asking.
 - **Multiple projects**: clone the repo per project; give each a unique `APP_PREFIX`, `WEB_PORT`, `DB_PORT` in `.env`.
 
 ## Pitfalls
